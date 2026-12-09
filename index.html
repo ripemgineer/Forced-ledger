@@ -55,6 +55,9 @@ button{font:600 15px Sora,sans-serif;min-height:44px;border-radius:9px;border:1p
 .gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20;padding:20px}
 .gate form{width:min(380px,100%)}.gate h1{font-size:40px}
 .me{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.me button{min-height:30px;font-size:12px;padding:0 8px}
+.topbar{display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;font-size:14px}
+.topbar .u{display:flex;align-items:center;gap:8px;font-weight:600}
+.topbar button{min-height:40px}
 .paidby{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;font-weight:600}
 .lockn{color:var(--mute);font-size:12px;font-weight:400;margin-left:auto}
 .err{color:var(--neg);font-size:13px;min-height:1em;margin:0}
@@ -87,8 +90,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <p class="err" id="gerr"></p><button class="primary" type="submit" id="gbtn">Enter</button></form></div>
 
 <div class="band">
+  <div class="topbar"><span class="u"><span class="dot" id="medot"></span><span id="mewho"></span></span><button type="button" id="logout">Log out</button></div>
   <header>
-    <div><h1>FORCED · PARTNER LEDGER</h1><p class="sub">What each partner has paid for the company, and who owes whom.</p><div class="me"><span id="mewho"></span><button type="button" id="logout">Log out</button></div></div>
+    <div><h1>FORCED · PARTNER LEDGER</h1><p class="sub">What each partner has paid for the company, and who owes whom.</p></div>
     <div class="tot"><b id="total">0 SAR</b><span id="count">No expenses yet</span></div>
   </header>
   <div class="cards" id="cards"></div>
@@ -155,10 +159,10 @@ $("gf").addEventListener("submit",async e=>{e.preventDefault();$("gerr").textCon
   if(claimed[gme]===false){try{const r=await fetch("/api/setup",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({who:gme,invite:$("ginv").value,password:$("gpw").value})});const d=await r.json();if(!r.ok){$("gerr").textContent=d.error||"Couldn't set up.";return}claimed[gme]=true;$("ginv").value=""}catch(er){$("gerr").textContent="Couldn't connect.";return}}
   key=$("gpw").value;ls.set("fl_me",gme);
   try{const d=await api("/api/expenses");ls.set("fl_key",key);$("gate").style.display="none";$("gpw").value="";me=d.me;drawWho();items=d.items;start()}catch(er){if(er.message!=="401")$("gerr").textContent="Couldn't connect: "+er.message}});
-function logout(msg){key=null;me=null;ls.set("fl_key",null);clearInterval(poll);$("gate").style.display="grid";$("gerr").textContent=msg||""}
+function logout(msg){key=null;me=null;ls.set("fl_key",null);if(!msg){ls.set("fl_me",null);gme="";$("gpw").value="";drawGate()}window.scrollTo(0,0);clearInterval(poll);$("gate").style.display="grid";$("gerr").textContent=msg||""}
 $("logout").addEventListener("click",()=>logout(""));
 function render(){
-  $("mewho").textContent=me?"Logged in as "+pname(me):"";
+  $("mewho").textContent=me?"Logged in as "+pname(me):"";const pp=P.find(x=>x.id===me);$("medot").style.background=pp?`var(${pp.c})`:"transparent";
   const tot=items.reduce((s,x)=>s+(+x.amount||0),0),eq=tot/3;
   const paid=Object.fromEntries(P.map(p=>[p.id,0])),cnt=Object.fromEntries(P.map(p=>[p.id,0]));
   for(const x of items){if(x.by in paid){paid[x.by]+=+x.amount||0;cnt[x.by]++}}
