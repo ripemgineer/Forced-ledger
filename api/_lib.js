@@ -11,12 +11,18 @@ export function json(data, status = 200) {
   });
 }
 
-export function authed(request) {
-  const want = process.env.TEAM_PASSWORD || "";
-  const got = request.headers.get("x-team-key") || "";
+const same = (want, got) => {
   if (!want) return false;
   const a = Buffer.from(want), b = Buffer.from(got);
   return a.length === b.length && timingSafeEqual(a, b);
+};
+
+// Each partner has a personal password (PASS_MAHMOUD, PASS_OMAR, PASS_MUHAMMED).
+// The password decides who you are, so nobody can add or edit as someone else.
+export function whoAmI(request) {
+  const got = request.headers.get("x-team-key") || "";
+  if (!got) return null;
+  return PEOPLE.find(id => same(process.env["PASS_" + id.toUpperCase()] || "", got)) || null;
 }
 
 export function newId() {
