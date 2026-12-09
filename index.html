@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FORCED Partner Ledger</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a tidy partners' ledger, plain and exact, money first.
+   IDEA: a numbered brand ledger book, black cover, off-white pages.
+   PICTURE: three partner cards with huge totals over one split contribution bar.
+   COLOUR and TYPE: FORCED black, off-white ink, green owed / red owes; Big Shoulders figures, Sora text.
+   LAYOUT: cards + bar, settle-up strip, then form beside the list (stacks on phones). */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0b0b0b);--card:light-dark(#fff,#151515);--ink:light-dark(#111,#ede8dc);--mute:light-dark(#6b6760,#8d8a83);--line:light-dark(#dedad2,#2a2a2a);--pos:light-dark(#137a3a,#4ccf7a);--neg:light-dark(#c4122f,#ff5a6e);--p0:light-dark(#111,#ede8dc);--p1:light-dark(#7a766e,#9c978d);--p2:light-dark(#bdb8ad,#4a4844)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font:900 clamp(34px,5vw,52px)/1.05 "Big Shoulders Display",sans-serif;margin:0;letter-spacing:.02em}
+h2{font:700 20px/1.2 Sora,sans-serif;margin:0 0 14px}
+.sub{color:var(--mute);margin:6px 0 0;font-size:14px}
+.tot{text-align:right}.tot b{display:block;font:900 clamp(34px,5vw,52px)/1 "Big Shoulders Display",sans-serif;white-space:nowrap}
+.tot span{color:var(--mute);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card .nm{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:12px;height:12px;border-radius:3px;flex:none}
+.card .big{font:900 clamp(32px,4.4vw,48px)/1.05 "Big Shoulders Display",sans-serif;margin:10px 0 2px;white-space:nowrap}
+.card .row{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);padding-top:6px}
+.card .row b{color:var(--ink);font-weight:600;white-space:nowrap}
+.pos{color:var(--pos)!important}.neg{color:var(--neg)!important}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:16px;background:var(--line)}
+.bar i{display:block;height:100%;transition:width .5s}
+.settle{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}
+.settle strong{font-size:14px}.settle span{font-size:15px}
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:13px;color:var(--mute)}
+input,select,textarea{font:16px Sora,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 11px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.who button{font-size:13px;padding:8px 4px}
+.who button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{font:600 15px Sora,sans-serif;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0 14px}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.up{display:grid;gap:5px}.ul{font-size:13px;color:var(--mute)}
+.drop{display:flex;align-items:center;justify-content:center;min-height:64px;border:1.5px dashed var(--line);border-radius:10px;padding:10px;text-align:center;color:var(--ink);font-size:14px;cursor:pointer;position:relative}
+.drop:hover,.drop.on{border-color:var(--ink)}.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.drop:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.cur{font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cur button{min-height:32px;font-size:12.5px}
+.rc{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;margin-top:4px;color:var(--ink)}
+.rc svg{width:14px;height:14px}.nor{color:var(--mute);font-size:12px;margin-top:4px}
+.gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20;padding:20px}
+.gate form{width:min(380px,100%)}.gate h1{font-size:40px}
+.me{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.me button{min-height:30px;font-size:12px;padding:0 8px}
+.err{color:var(--neg);font-size:13px;min-height:1em;margin:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input{flex:1 1 180px}.tools select{flex:0 1 190px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.d{white-space:nowrap;color:var(--mute)}
+.what{font-weight:600}.note{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:20px;padding:1px 8px;white-space:nowrap}
+.act{white-space:nowrap;text-align:right}.act button{min-height:36px;font-size:13px;padding:0 10px;margin-left:4px}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.status{font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:9}
+.toast button{min-height:34px;background:transparent;color:var(--bg);border-color:var(--bg)}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mute)}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.tot{text-align:left}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td.act{text-align:start}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<div class="gate" id="gate"><form id="gf"><h1>FORCED</h1><p class="sub" style="margin:0 0 6px">Partner ledger. Enter the team password.</p>
+<label>Team password<input id="gpw" type="password" autocomplete="current-password" required></label>
+<div><label style="margin-bottom:5px">Who are you?</label><div class="who" id="gwho"></div></div>
+<p class="err" id="gerr"></p><button class="primary" type="submit">Enter</button></form></div>
+
+<div class="band">
+  <header>
+    <div><h1>FORCED · PARTNER LEDGER</h1><p class="sub">What each partner has paid for the company, and who owes whom.</p><div class="me"><span id="mewho"></span><button type="button" id="logout">Log out</button></div></div>
+    <div class="tot"><b id="total">0 SAR</b><span id="count">No expenses yet</span></div>
+  </header>
+  <div class="cards" id="cards"></div>
+  <div class="bar" id="bar" aria-label="Share of total paid"></div>
+  <div class="settle" id="settle"></div>
+</div>
+<div class="band main">
+  <form id="f" autocomplete="off">
+    <h2 id="ftitle">Add an expense</h2>
+    <label>What was it for<input id="what" required maxlength="120" placeholder="e.g. 20 m black cotton fabric"></label>
+    <div class="two">
+      <label>Amount (SAR)<input id="amount" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="0.00"></label>
+      <label>Date<input id="date" type="date" required></label>
+    </div>
+    <label>Category<select id="cat"></select></label>
+    <div><label style="margin-bottom:5px">Paid by</label><div class="who" id="who"></div></div>
+    <div class="up"><span class="ul">Receipt (PDF or photo)</span>
+      <label class="drop" id="drop"><input id="file" type="file" accept="application/pdf,image/*"><span id="fname">Tap to attach a receipt</span></label>
+      <div id="cur" class="cur"></div></div>
+    <label>Note (optional)<input id="note" maxlength="300"></label>
+    <p class="err" id="err"></p>
+    <div class="two"><button class="primary" id="save" type="submit">Add expense</button><button type="button" id="cancel" style="display:none">Cancel</button></div>
+  </form>
+  <section>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search expenses">
+      <select id="fp"><option value="">Everyone</option></select>
+      <select id="fc"><option value="">All categories</option></select>
+    </div>
+    <table class="stack"><thead><tr><th>Date</th><th>Expense</th><th>Paid by</th><th class="num">Amount</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="foot"><span id="ftotal"></span><span><span class="status" id="status">Connecting…</span> · <button type="button" id="copy" style="min-height:32px;font-size:12.5px">Copy as CSV</button></span></div>
+  </section>
+</div>
+<div class="toast" id="toast"><span id="tmsg"></span><button type="button" id="undo">Undo</button></div>
+<script>
+{
+const P=[{id:"mahmoud",name:"Mahmoud Safwan",c:"--p0"},{id:"omar",name:"Omar Ba Hisami",c:"--p1"},{id:"muhammed",name:"Muhammed Al Harthi",c:"--p2"}];
+const CATS=["Fabric & materials","Tailor","Printing (DTF / ink)","Packaging","Marketing & ads","Website & apps","Shipping & delivery","Samples","Equipment","Other"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2})+" SAR";
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const pname=id=>(P.find(p=>p.id===id)||{name:"?"}).name;
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let key=ls.get("fl_key"),me=ls.get("fl_me")||"mahmoud",items=[],editId=null,by=me,keepRc=null,lastDel=null,tt,gme=me,poll;
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),"x-team-key":key||""}});
+  if(r.status===401){logout("Wrong password.");throw new Error("401")}
+  const ct=r.headers.get("content-type")||"";const d=ct.includes("json")?await r.json():r;if(!r.ok)throw new Error((d&&d.error)||"Request failed");return d}
+$("cat").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+$("fc").innerHTML+=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+$("fp").innerHTML+=P.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+$("date").value=today();
+const whoBtns=sel=>P.map(p=>`<button type="button" data-p="${p.id}" aria-pressed="${p.id===sel}">${esc(p.name.split(" ")[0])}</button>`).join("");
+function drawWho(){$("who").innerHTML=whoBtns(by)}
+$("who").addEventListener("click",e=>{const b=e.target.closest("button");if(b){by=b.dataset.p;drawWho()}});
+$("gwho").innerHTML=whoBtns(gme);
+$("gwho").addEventListener("click",e=>{const b=e.target.closest("button");if(b){gme=b.dataset.p;$("gwho").innerHTML=whoBtns(gme)}});
+$("gf").addEventListener("submit",async e=>{e.preventDefault();key=$("gpw").value;me=gme;
+  try{const d=await api("/api/expenses");ls.set("fl_key",key);ls.set("fl_me",me);$("gate").style.display="none";$("gpw").value="";by=me;drawWho();items=d.items;start()}catch(er){if(er.message!=="401")$("gerr").textContent="Couldn't connect: "+er.message}});
+function logout(msg){key=null;ls.set("fl_key",null);clearInterval(poll);$("gate").style.display="grid";$("gerr").textContent=msg||""}
+$("logout").addEventListener("click",()=>logout(""));
+function render(){
+  $("mewho").textContent="Logged in as "+pname(me);
+  const tot=items.reduce((s,x)=>s+(+x.amount||0),0),eq=tot/3;
+  const paid=Object.fromEntries(P.map(p=>[p.id,0])),cnt=Object.fromEntries(P.map(p=>[p.id,0]));
+  for(const x of items){if(x.by in paid){paid[x.by]+=+x.amount||0;cnt[x.by]++}}
+  $("total").textContent=fmt(tot);
+  $("count").textContent=items.length?`${items.length} expense${items.length>1?"s":""} · equal share ${fmt(eq)} each`:"No expenses yet";
+  $("cards").innerHTML=P.map(p=>{const b=paid[p.id]-eq,sh=tot?paid[p.id]/tot*100:0;
+    const bl=Math.abs(b)<0.005?"Even":(b>0?"Owed "+fmt(b):"Owes "+fmt(-b));
+    return `<div class="card"><div class="nm"><span class="dot" style="background:var(${p.c})"></span>${esc(p.name)}</div>
+    <div class="big">${fmt(paid[p.id])}</div>
+    <div class="row"><span>Share of total</span><b>${sh.toFixed(1)}%</b></div>
+    <div class="row"><span>Payments</span><b>${cnt[p.id]}</b></div>
+    <div class="row"><span>Balance</span><b class="${Math.abs(b)<0.005?"":b>0?"pos":"neg"}">${bl}</b></div></div>`}).join("");
+  $("bar").innerHTML=tot?P.map(p=>`<i title="${esc(p.name)}" style="width:${paid[p.id]/tot*100}%;background:var(${p.c})"></i>`).join(""):"";
+  const bal=P.map(p=>({id:p.id,v:paid[p.id]-eq}));const deb=bal.filter(x=>x.v<-0.005).map(x=>({...x,v:-x.v})),cre=bal.filter(x=>x.v>0.005);
+  const tr=[];let i=0,j=0;while(i<deb.length&&j<cre.length){const m=Math.min(deb[i].v,cre[j].v);tr.push(`<span>${esc(pname(deb[i].id).split(" ")[0])} pays ${esc(pname(cre[j].id).split(" ")[0])} <b>${fmt(m)}</b></span>`);deb[i].v-=m;cre[j].v-=m;if(deb[i].v<0.005)i++;if(cre[j].v<0.005)j++}
+  $("settle").innerHTML=`<strong>To even out (equal thirds):</strong>`+(tr.length?tr.join(""):`<span>${tot?"Everyone is even.":"Add the first expense to start."}</span>`);
+  const q=$("q").value.trim().toLowerCase(),fp=$("fp").value,fc=$("fc").value;
+  const list=items.filter(x=>(!fp||x.by===fp)&&(!fc||x.cat===fc)&&(!q||(x.what+" "+(x.note||"")+" "+x.cat).toLowerCase().includes(q)))
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
+  $("rows").innerHTML=list.length?list.map(x=>{const n=String(x.note||"");const link=/^https:\/\//.test(n);
+    const rc=x.receipt&&x.receipt.p?`<div><button type="button" class="rc" data-a="rc" style="min-height:30px;padding:0 8px"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13M6 8.5h5M6 11h5"/></svg>View receipt${/pdf/i.test(x.receipt.type||"")?" (PDF)":""}</button></div>`:`<div class="nor">No receipt</div>`;
+    return `<tr data-id="${esc(x.id)}"><td class="d">${esc(x.date)}</td><td><div class="what">${esc(x.what)}</div><span class="tag">${esc(x.cat)}</span>${rc}${n?`<div class="note">${link?`<a href="${esc(n)}" target="_blank" rel="noopener">Link</a>`:esc(n)}</div>`:""}</td><td>${esc(pname(x.by))}</td><td class="num"><b>${fmt(+x.amount||0)}</b></td><td class="act"><button type="button" data-a="edit">Edit</button><button type="button" data-a="del">Delete</button></td></tr>`}).join("")
+    :`<tr><td colspan="5" class="empty">${items.length?"No expenses match this filter.":"No expenses yet. Add the first one with the form."}</td></tr>`;
+  const ft=list.reduce((s,x)=>s+(+x.amount||0),0);$("ftotal").textContent=(fp||fc||q)?`Filtered: ${list.length} · ${fmt(ft)}`:"";
+}
+["q","fp","fc"].forEach(id=>$(id).addEventListener("input",render));
+function setCur(){const c=$("cur");c.innerHTML="";if(keepRc){const s=document.createElement("span");s.textContent="Current receipt: "+(keepRc.name||"file");const b=document.createElement("button");b.type="button";b.textContent="Remove";b.onclick=()=>{keepRc=null;setCur()};c.append(s,b)}}
+$("file").addEventListener("change",()=>{const f=$("file").files[0];$("fname").textContent=f?f.name+" ("+Math.ceil(f.size/1024)+" KB)":"Tap to attach a receipt";$("drop").classList.toggle("on",!!f)});
+function resetForm(){editId=null;keepRc=null;setCur();$("f").reset();$("fname").textContent="Tap to attach a receipt";$("drop").classList.remove("on");$("date").value=today();by=me;drawWho();$("ftitle").textContent="Add an expense";$("save").textContent="Add expense";$("cancel").style.display="none";$("err").textContent=""}
+$("cancel").addEventListener("click",resetForm);
+async function shrink(f){ // photos: resize to max 2200px JPEG so they stay small
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<1.5e6)return f;
+  try{const bm=await createImageBitmap(f);const s=Math.min(1,2200/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return b?new File([b],f.name.replace(/\.\w+$/,"")+".jpg",{type:"image/jpeg"}):f}catch(e){return f}}
+$("f").addEventListener("submit",async e=>{e.preventDefault();$("err").textContent="";
+  const amount=parseFloat($("amount").value),what=$("what").value.trim();
+  if(!what||!(amount>0)){$("err").textContent="Add what it was for and an amount above 0.";return}
+  $("save").disabled=true;let rc=keepRc;
+  try{let f=$("file").files[0];
+    if(f){f=await shrink(f);if(f.size>4.4*1024*1024)throw new Error("Receipt file is over 4 MB. Take a smaller photo or compress the PDF.");
+      $("save").textContent="Uploading receipt…";
+      const r=await api("/api/receipt",{method:"POST",headers:{"content-type":f.type||"application/octet-stream","x-filename":encodeURIComponent(f.name)},body:f});rc={p:r.p,name:r.name,type:r.type}}
+    $("save").textContent="Saving…";
+    const d=await api("/api/expenses",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:editId,what,amount,date:$("date").value||today(),cat:$("cat").value,by,note:$("note").value.trim(),receipt:rc,me})});
+    items=d.items;resetForm();render()}
+  catch(er){if(er.message!=="401")$("err").textContent=er.message;$("save").textContent=editId?"Save changes":"Add expense"}
+  $("save").disabled=false});
+$("rows").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const id=b.closest("tr").dataset.id;const x=items.find(i=>i.id===id);if(!x)return;
+  if(b.dataset.a==="rc"){const w=window.open("","_blank");try{const r=await api("/api/receipt?p="+encodeURIComponent(x.receipt.p));const bl=await r.blob();const u=URL.createObjectURL(bl);if(w)w.location.href=u;else location.href=u}catch(er){if(w)w.close();toast("Couldn't open the receipt.")}return}
+  if(b.dataset.a==="edit"){editId=id;$("what").value=x.what;$("amount").value=x.amount;$("date").value=x.date;$("cat").value=x.cat;$("note").value=x.note||"";by=x.by;drawWho();keepRc=x.receipt&&x.receipt.p?x.receipt:null;setCur();$("file").value="";$("fname").textContent=keepRc?"Tap to replace the receipt":"Tap to attach a receipt";$("ftitle").textContent="Edit expense";$("save").textContent="Save changes";$("cancel").style.display="";$("what").focus();window.scrollTo({top:$("f").offsetTop-20})}
+  if(b.dataset.a==="del"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Sure?";b.classList.add("neg");setTimeout(()=>{b.dataset.sure="";b.textContent="Delete";b.classList.remove("neg")},3000);return}
+    try{const d=await api("/api/expenses?keep=1&id="+encodeURIComponent(id),{method:"DELETE"});items=d.items;render();lastDel=x;toast(`Deleted "${x.what}"`)}catch(er){toast("Couldn't delete.")}}});
+function toast(m){$("tmsg").textContent=m;$("undo").style.display=lastDel?"":"none";$("toast").style.display="flex";clearTimeout(tt);tt=setTimeout(()=>{$("toast").style.display="none";lastDel=null},7000)}
+$("undo").addEventListener("click",async()=>{const x=lastDel;lastDel=null;$("toast").style.display="none";if(!x)return;
+  try{const d=await api("/api/expenses",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(x)});items=d.items;render()}catch(er){}});
+$("copy").addEventListener("click",async()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv=["Date,Expense,Category,Paid by,Amount (SAR),Note,Has receipt",...items.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(x=>[x.date,x.what,x.cat,pname(x.by),x.amount,x.note,x.receipt?"yes":"no"].map(q).join(","))].join("\n");
+  try{await navigator.clipboard.writeText(csv);$("copy").textContent="Copied"}catch(er){$("copy").textContent="Copy blocked"}setTimeout(()=>$("copy").textContent="Copy as CSV",2000)});
+async function refresh(){if(!key||editId)return;try{const d=await api("/api/expenses");items=d.items;$("status").textContent="Synced "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});render()}catch(er){if(er.message!=="401")$("status").textContent="Offline, retrying…"}}
+function start(){render();$("status").textContent="Synced";clearInterval(poll);poll=setInterval(refresh,20000)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+drawWho();render();
+if(key){$("gate").style.display="none";refresh().then(start)}
+}
+</script>
+</body></html>
