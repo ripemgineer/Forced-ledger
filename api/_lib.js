@@ -1,5 +1,5 @@
 import { get, put, del, BlobPreconditionFailedError } from "@vercel/blob";
-import { timingSafeEqual, randomBytes } from "node:crypto";
+import { timingSafeEqual, randomBytes, scryptSync } from "node:crypto";
 
 export const FILE = "ledger/expenses.json";
 export const PEOPLE = ["mahmoud", "omar", "muhammed"];
@@ -17,12 +17,50 @@ const same = (want, got) => {
   return a.length === b.length && timingSafeEqual(a, b);
 };
 
-// Each partner has a personal password (PASS_MAHMOUD, PASS_OMAR, PASS_MUHAMMED).
-// The password decides who you are, so nobody can add or edit as someone else.
-export function whoAmI(request) {
-  const got = request.headers.get("x-team-key") || "";
-  if (!got) return null;
-  return PEOPLE.find(id => same(process.env["PASS_" + id.toUpperCase()] || "", got)) || null;
+export const USERS = "ledger/users.json";
+
+async function readJson(path) {
+  const r = await get(path, { access: "private", useCache: false });
+  if (!r || !r.stream) return { data: null, etag: null };
+  try { return { data: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag || null }; }
+  catch { return { data: null, etag: r.blob.etag || null }; }
+}
+
+const hash = (pw, salt) => scryptSync(pw, salt, 32).toString("hex");
+
+// Each partner sets a personal password the first time (needs the TEAM_PASSWORD invite code).
+// After that, the name + personal password decide who you are, so nobody can act as someone else.
+export async function whoAmI(request) {
+  const who = (request.headers.get("x-who") || "").toLowerCase();
+  const pw = request.headers.get("x-team-key") || "";
+  if (!PEOPLE.includes(who) || !pw) return null;
+  const { data } = await readJson(USERS);
+  const u = data && data[who];
+  if (!u) return null;
+  return same(u.hash, hash(pw, u.salt)) ? who : null;
+}
+
+export async function setupUser(who, invite, pw) {
+  if (!PEOPLE.includes(who)) return "Pick your name.";
+  if (!same(process.env.TEAM_PASSWORD || "", invite || "")) return "Wrong team code.";
+  if (!pw || pw.length < 6) return "Choose a password of at least 6 characters.";
+  for (let i = 0; i < 5; i++) {
+    const { data, etag } = await readJson(USERS);
+    const users = data || {};
+    if (users[who]) return "This person already has a password. Log in instead.";
+    const salt = randomBytes(16).toString("hex");
+    users[who] = { salt, hash: hash(pw, salt), createdAt: Date.now() };
+    const opts = { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 };
+    if (etag) opts.ifMatch = etag;
+    try { await put(USERS, JSON.stringify(users), opts); return null; }
+    catch (e) { if (e instanceof BlobPreconditionFailedError) continue; throw e; }
+  }
+  return "Busy, try again.";
+}
+
+export async function setupStatus() {
+  const { data } = await readJson(USERS);
+  return Object.fromEntries(PEOPLE.map(id => [id, !!(data && data[id])]));
 }
 
 export function newId() {

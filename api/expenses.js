@@ -4,14 +4,14 @@ const CATS = ["Fabric & materials","Tailor","Printing (DTF / ink)","Packaging","
 const str = (v, n) => String(v ?? "").trim().slice(0, n);
 
 export async function GET(request) {
-  const me = whoAmI(request);
+  const me = await whoAmI(request);
   if (!me) return json({ error: "unauthorized" }, 401);
   const { items } = await load();
   return json({ items, me });
 }
 
 export async function POST(request) {
-  const me = whoAmI(request);
+  const me = await whoAmI(request);
   if (!me) return json({ error: "unauthorized" }, 401);
   let b;
   try { b = await request.json(); } catch { return json({ error: "bad json" }, 400); }
@@ -46,7 +46,7 @@ export async function POST(request) {
 }
 
 export async function DELETE(request) {
-  const me = whoAmI(request);
+  const me = await whoAmI(request);
   if (!me) return json({ error: "unauthorized" }, 401);
   const id = new URL(request.url).searchParams.get("id") || "";
   const keepFile = new URL(request.url).searchParams.get("keep") === "1";

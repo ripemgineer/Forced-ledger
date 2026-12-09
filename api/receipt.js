@@ -4,7 +4,7 @@ import { json, whoAmI, newId } from "./_lib.js";
 const OK = /^(application\/pdf|image\/(jpeg|png|webp|heic|heif|gif))$/;
 
 export async function POST(request) {
-  if (!whoAmI(request)) return json({ error: "unauthorized" }, 401);
+  if (!(await whoAmI(request))) return json({ error: "unauthorized" }, 401);
   const type = (request.headers.get("content-type") || "").split(";")[0].trim();
   if (!OK.test(type)) return json({ error: "Only PDF or image files." }, 400);
   const buf = Buffer.from(await request.arrayBuffer());
@@ -19,7 +19,7 @@ export async function POST(request) {
 }
 
 export async function GET(request) {
-  if (!whoAmI(request)) return json({ error: "unauthorized" }, 401);
+  if (!(await whoAmI(request))) return json({ error: "unauthorized" }, 401);
   const p = new URL(request.url).searchParams.get("p") || "";
   if (!p.startsWith("ledger/receipts/")) return json({ error: "not found" }, 404);
   const r = await get(p, { access: "private" });
