@@ -1,4 +1,5 @@
 import { get, put, del, head } from "@vercel/blob";
+import { update } from "./_lib.js";
 
 // Self-test of the storage path (no user data touched). Open /api/health to see each step.
 export async function GET() {
@@ -29,6 +30,12 @@ export async function GET() {
   await step("lock-head2", async () => (await head(L)).etag);
   await step("exp-get-etag", async () => (await get("ledger/expenses.json", { access: "private", useCache: false })).blob.etag);
   await step("exp-head-etag", async () => (await head("ledger/expenses.json")).etag);
+  await step("big-file-locked-save", async () => {   // same path a real expense save takes, on a >1 KB file
+    const B = "ledger/health/big.json";
+    await put(B, JSON.stringify({ pad: "x".repeat(3000), n: 0 }), LO);
+    const out = await update(B, {}, (d) => ({ ...d, n: (d.n || 0) + 1 }));
+    return out.n;
+  });
   await step("del", async () => { await del(["ledger/health/ping.bin"]); return true; });
   return new Response(JSON.stringify({ ok: steps.every(s => s.ok), steps }, null, 2), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
 }

@@ -36,12 +36,16 @@ export const hashPw = (pw, salt) => scryptSync(pw, salt, 32).toString("hex");
 
 const OPTS = { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 };
 
+// The CDN can return a weak etag (W/"…") once a file is compressed (over ~1 KB);
+// the write API only accepts the strong form, so strip the prefix.
+const strong = (e) => (e ? String(e).replace(/^W\//, "") : null);
+
 export async function readJson(path) {
   const r = await get(path, { access: "private", useCache: false });
   if (!r || !r.stream) return { data: null, etag: null };
   const text = await new Response(r.stream).text();
-  try { return { data: JSON.parse(text), etag: r.blob.etag || null }; }
-  catch { return { data: null, etag: r.blob.etag || null }; }
+  try { return { data: JSON.parse(text), etag: strong(r.blob.etag) }; }
+  catch { return { data: null, etag: strong(r.blob.etag) }; }
 }
 
 // Read-modify-write with optimistic locking, so two partners saving at once never overwrite each other.
