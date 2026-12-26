@@ -1,4 +1,4 @@
-import { get, put, del } from "@vercel/blob";
+import { get, put, del, head } from "@vercel/blob";
 
 // Self-test of the storage path (no user data touched). Open /api/health to see each step.
 export async function GET() {
@@ -18,6 +18,17 @@ export async function GET() {
   await step("put-ifMatch", async () => (await put(p, JSON.stringify({ t: Date.now() }), { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, ifMatch: etag || undefined })).pathname);
   await step("put-binary", async () => (await put("ledger/health/ping.bin", Buffer.from([1, 2, 3]), { access: "private", contentType: "image/jpeg", addRandomSuffix: false, allowOverwrite: true })).pathname);
   await step("expenses-file", async () => { const r = await get("ledger/expenses.json", { access: "private", useCache: false }); if (!r) return "missing"; const t = await new Response(r.stream).text(); return { bytes: t.length, count: (JSON.parse(t).items || []).length }; });
+  // locking diagnostics on a file written like expenses.json
+  const L = "ledger/health/lock.json";
+  const LO = { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 };
+  await step("lock-put1", async () => (await put(L, JSON.stringify({ n: 1 }), LO)).etag || "no-etag-returned");
+  const g1 = await step("lock-get", async () => { const r = await get(L, { access: "private", useCache: false }); const t = await new Response(r.stream).text(); return { etag: r.blob.etag, body: t, cc: r.blob.cacheControl }; });
+  await step("lock-head", async () => { const h = await head(L); return { etag: h.etag, cc: h.cacheControl }; });
+  await step("lock-put-ifMatch-get-etag", async () => (await put(L, JSON.stringify({ n: 2 }), { ...LO, ifMatch: g1?.etag })).etag || "ok");
+  await step("lock-get2", async () => { const r = await get(L, { access: "private", useCache: false }); const t = await new Response(r.stream).text(); return { etag: r.blob.etag, body: t }; });
+  await step("lock-head2", async () => (await head(L)).etag);
+  await step("exp-get-etag", async () => (await get("ledger/expenses.json", { access: "private", useCache: false })).blob.etag);
+  await step("exp-head-etag", async () => (await head("ledger/expenses.json")).etag);
   await step("del", async () => { await del(["ledger/health/ping.bin"]); return true; });
   return new Response(JSON.stringify({ ok: steps.every(s => s.ok), steps }, null, 2), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
 }
