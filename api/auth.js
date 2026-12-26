@@ -78,8 +78,7 @@ export const POST = route(async (request) => {
   const me = s.who;
 
   if (act === "change-password") {
-    const u = s.users[me];
-    if (!same(u.hash, hashPw(String(b.current || ""), u.salt))) return json({ error: "Current password is wrong." }, 401);
+    // Being logged in on your own device is enough; no old password needed (partners forget it).
     if (!strong(b.password)) return json({ error: "Use at least 6 characters." }, 400);
     let tok;
     await update(USERS, {}, (users) => { setPw(users[me], b.password); tok = makeToken(me, users[me]); return users; });
