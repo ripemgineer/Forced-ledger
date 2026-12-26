@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" href="/icons/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Sora:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#070708;--ink:#f2eee6;--mute:#9a968e;--dim:#5f5c57;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
@@ -262,6 +262,16 @@ h1.title{font:900 clamp(34px,6vw,56px)/1 "Big Shoulders Display",Sora,system-ui,
   .amtin input{font-size:54px}
   .kpi b{font-size:26px}
 }
+/* bilingual: English with Arabic underneath */
+.bi{display:inline-flex;flex-direction:column;line-height:1.25;vertical-align:middle}
+.bi>.ar{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:500;font-size:max(10.5px,.8em);opacity:.72;direction:rtl;letter-spacing:0;text-transform:none;line-height:1.35}
+.bi>.ar{text-align:left}
+.btn .bi,.chip .bi,.tab .bi,.who .bi{align-items:center;text-align:center}.btn .bi>.ar,.chip .bi>.ar,.tab .bi>.ar{text-align:center}
+.title .bi>.ar,h1 .bi>.ar{font-size:max(16px,.34em);opacity:.6;margin-top:6px;font-weight:600}
+.brand .bi>.ar{font-size:10px}
+.sheet h2 .bi>.ar{font-size:.5em}
+.chip{min-height:44px}.tab{min-height:46px}.btn{min-height:50px}.btn.sm{min-height:40px}
+.arline{display:block;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;direction:rtl;color:var(--mute);font-size:12.5px}
 /* organized overview */
 .ovhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
 .stats{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;padding:0}
@@ -273,7 +283,7 @@ h1.title{font:900 clamp(34px,6vw,56px)/1 "Big Shoulders Display",Sora,system-ui,
 .st b small{font-size:.5em;color:var(--mute)}
 .st em{font-style:normal;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:30px 4px 12px}
-.sh span{letter-spacing:0;text-transform:none;font-weight:400;color:var(--dim)}
+.sh #psub{letter-spacing:0;text-transform:none;font-weight:400;color:var(--dim)}
 .tbl{padding:6px 0}
 .tr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.1fr);gap:16px;align-items:center;padding:14px 22px;border-top:1px solid var(--line)}
 .tr.th{border-top:0;padding-top:10px;padding-bottom:8px;font-size:12px;color:var(--dim)}
@@ -422,7 +432,8 @@ h1.title{font:900 clamp(34px,6vw,56px)/1 "Big Shoulders Display",Sora,system-ui,
         </div>
         <div class="glass card">
           <h3>Put FORCED on your iPhone</h3>
-          <ol class="steps"><li>Open this site in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>It opens full screen with the F icon, like a normal app.</li></ol>
+          <ol class="steps no-bi"><li>Open this site in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>It opens full screen with the F icon, like a normal app.</li></ol>
+          <ol class="steps no-bi" dir="rtl" lang="ar" style="font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;margin-top:12px;padding-right:20px;padding-left:0"><li>افتح الموقع في <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b> (المربع مع السهم).</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b> ثم <b>إضافة</b>.</li><li>يفتح بملء الشاشة مع أيقونة F مثل أي تطبيق.</li></ol>
         </div>
         <div class="glass card">
           <h3>Data</h3>
@@ -521,7 +532,7 @@ async function api(path,opt={}){
 
 /* ---------- login ---------- */
 function drawWho(){
-  $("gwho").innerHTML=P.map(p=>`<button type="button" data-p="${p.id}" aria-pressed="${p.id===gwho}">${av(p.id)}${esc(p.short)}</button>`).join("");
+  $("gwho").innerHTML=P.map(p=>`<button type="button" data-p="${p.id}" aria-pressed="${p.id===gwho}">${av(p.id)}<span class="bi no-bi" style="align-items:center">${esc(p.short)}<span class="ar">${AR_NAMES[p.id]}</span></span></button>`).join("");
   const st=auth.people[gwho]||{};
   if(gmode!=="forgot") gmode=gwho&&st.set===false?"setup":"login";
   $("g-login").classList.toggle("hide",gmode!=="login");
@@ -558,7 +569,7 @@ function toLogin(msg){tok=null;me=null;ls.set("fl_tok",null);clearInterval(poll)
 async function enterApp(){
   $("gate").classList.add("hide");$("app").classList.remove("hide");
   $("meav").outerHTML=`<span class="av" id="meav" style="background:${PI[me].c}">${esc(PI[me].short[0])}</span>`;$("mename").textContent=PI[me].short;
-  $("hello").textContent=`Hey ${PI[me].short}`;
+  $("hello").innerHTML=`<span class="bi no-bi">Hey ${esc(PI[me].short)}<span class="ar">أهلاً ${AR_NAMES[me]}</span></span>`;
   go(view in VIEWS?view:"overview",true);
   await refresh(true);loadAuth().then(drawSettings);
   clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&!sheetOpen())refresh()},25000);
@@ -608,7 +619,7 @@ function renderOverview(){
   else{const first=items.map(x=>x.date).sort()[0];ch=first?"Since "+dLabel(first):"No expenses yet"}
   const withR=list.filter(x=>x.receipt).length;const big=list.slice().sort((a,b)=>b.amount-a.amount)[0];
   $("stats").innerHTML=`
-    <div class="st main"><span>Total spent · ${esc(rl)}</span><b><i id="tot">0</i> <small>SAR</small></b><em>${ch}</em></div>
+    <div class="st main"><span>Total spent</span><b><i id="tot">0</i> <small>SAR</small></b><em>${ch}</em></div>
     <div class="st"><span>Expenses</span><b>${s.n}</b><em>${s.n?"avg "+fmt0(s.tot/s.n)+" SAR each":"—"}</em></div>
     <div class="st"><span>Biggest</span><b>${big?fmt0(big.amount)+" <small>SAR</small>":"—"}</b><em>${big?esc(big.what):"—"}</em></div>
     <div class="st"><span>Receipts</span><b>${s.n?Math.round(withR/s.n*100)+"%":"—"}</b><em>${s.n?(s.n-withR?`${s.n-withR} missing`:"all attached"):"—"}</em></div>`;
@@ -616,13 +627,13 @@ function renderOverview(){
   // partners table (paid in range; balance all-time)
   const su=settleUp();
   $("psub").textContent=range==="all"?"":"· paid "+rl+", balance all time";
-  const bal=b=>Math.abs(b)<0.005?`<span class="pill">Even</span>`:b>0?`<span class="pill pos">Gets back ${fmt(b)}</span>`:`<span class="pill neg">Owes ${fmt(-b)}</span>`;
+  const bal=b=>Math.abs(b)<0.005?`<span class="pill">Even</span>`:b>0?`<span class="pill pos"><span>Gets back</span> ${fmt(b)}</span>`:`<span class="pill neg"><span>Owes</span> ${fmt(-b)}</span>`;
   $("ptable").innerHTML=`<div class="tr th"><span>Partner</span><span>Paid</span><span>Share</span><span>Balance</span></div>`+
     P.map(p=>{const sh=s.tot?s.paid[p.id]/s.tot:0;return `<div class="tr"><span class="row" style="gap:10px;flex-wrap:nowrap">${av(p.id,30)}<span><b style="font-weight:600">${esc(p.name)}</b><em class="m">${s.cnt[p.id]} payment${s.cnt[p.id]===1?"":"s"}</em></span></span>
       <span class="num"><b>${fmt0(s.paid[p.id])}</b> <small class="m">SAR</small></span>
       <span class="share"><i><u style="width:${sh*100}%;background:${p.c}"></u></i><small>${Math.round(sh*100)}%</small></span>
       <span>${bal(su.bal[p.id])}</span></div>`}).join("")+
-    `<div class="tr foot"><span class="row" style="gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg>To even out (equal thirds, all time)</span><span class="settles">${su.tr.length?su.tr.map(t=>`<span><b>${esc(PI[t.from].short)}</b> pays <b>${esc(PI[t.to].short)}</b> <b class="num">${fmt(t.v)}</b></span>`).join(""):`<span class="m">${items.length?"Everyone is even.":"Nothing yet."}</span>`}</span></div>`;
+    `<div class="tr foot"><span class="row" style="gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg>To even out (equal thirds, all time)</span><span class="settles">${su.tr.length?su.tr.map(t=>`<span><b>${esc(PI[t.from].short)}</b> pays <b>${esc(PI[t.to].short)}</b> <b class="num">${fmt(t.v)}</b><span class="arline">${AR_NAMES[t.from]} يدفع لـ${AR_NAMES[t.to]} ${n2(t.v)} ريال</span></span>`).join(""):`<span class="m">${items.length?"Everyone is even.":"Nothing yet."}</span>`}</span></div>`;
   // categories
   const cm={};for(const x of list)cm[x.cat]=(cm[x.cat]||0)+(+x.amount||0);const ce=Object.entries(cm).sort((a,b)=>b[1]-a[1]);const cmax=ce[0]?.[1]||1;
   $("catbars").innerHTML=ce.length?ce.map(([c,a])=>`<div class="bar"><div class="h"><span class="row" style="gap:8px;flex-wrap:nowrap"><span style="color:${catColor(c)};display:flex">${ico(c,15)}</span>${esc(c)}</span><b>${fmt(a)} <small class="m">${Math.round(a/(s.tot||1)*100)}%</small></b></div><div class="t"><i style="width:${a/cmax*100}%;background:${catColor(c)}"></i></div></div>`).join(""):`<p class="sub" style="font-size:14px">No spending in this period.</p>`;
@@ -678,7 +689,7 @@ function renderPartners(){
     const cm={};for(const x of mine)cm[x.cat]=(cm[x.cat]||0)+(+x.amount||0);const ce=Object.entries(cm).sort((a,c)=>c[1]-a[1]).slice(0,5);const mx=ce[0]?.[1]||1;
     const last=mine.slice().sort(byDate)[0];const wr=mine.filter(x=>x.receipt).length;
     return `<div class="glass card"><div class="row" style="gap:14px;margin-bottom:16px">${av(p.id,46)}<div><div style="font-weight:600;font-size:17px">${esc(p.name)}${p.id===me?' <span class="pill" style="margin-left:6px">You</span>':""}</div><div class="sub" style="font-size:13px">${mine.length} payments · last ${last?esc(dLabel(last.date)):"never"}</div></div><span class="sp"></span>
-      ${Math.abs(b)<0.005?`<span class="pill">Even</span>`:b>0?`<span class="pill pos">Owed ${fmt(b)}</span>`:`<span class="pill neg">Owes ${fmt(-b)}</span>`}</div>
+      ${Math.abs(b)<0.005?`<span class="pill">Even</span>`:b>0?`<span class="pill pos"><span>Gets back</span> ${fmt(b)}</span>`:`<span class="pill neg"><span>Owes</span> ${fmt(-b)}</span>`}</div>
       <div class="grid g4" style="margin-bottom:18px">
         <div><div class="sub" style="font-size:12px">Paid</div><div style="font:800 26px 'Big Shoulders Display',system-ui,sans-serif">${fmt0(t)} SAR</div></div>
         <div><div class="sub" style="font-size:12px">Share</div><div style="font:800 26px 'Big Shoulders Display',system-ui,sans-serif">${s.tot?Math.round(t/s.tot*100):0}%</div></div>
@@ -802,6 +813,17 @@ $("tbtn").onclick=async()=>{const x=lastDel;lastDel=null;$("toast").classList.re
   try{const d=await api("/api/expenses",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(x)});items=d.items;renderAll();toast("Restored")}catch(er){toast(er.message)}};
 
 function renderAll(){renderOverview();renderExpenses();renderPartners()}
+
+/* ---------- Arabic under English ---------- */
+const AR={"Who are you?": "من أنت؟", "Password": "كلمة المرور", "Team code (first time only)": "رمز الفريق (أول مرة فقط)", "Create your password (6+ characters)": "أنشئ كلمة المرور (6 أحرف أو أكثر)", "Code from the SMS": "الرمز من الرسالة", "New password (6+ characters)": "كلمة مرور جديدة (6 أحرف أو أكثر)", "Enter": "دخول", "Forgot password?": "نسيت كلمة المرور؟", "Back to login": "رجوع لتسجيل الدخول", "Create password": "إنشاء كلمة المرور", "Send me a code": "أرسل لي رمزاً", "Reset password": "تغيير كلمة المرور", "PARTNER LEDGER": "دفتر الشركاء", "LEDGER": "الدفتر", "Overview": "نظرة عامة", "Expenses": "المصاريف", "Partners": "الشركاء", "Settings": "الإعدادات", "Add expense": "إضافة مصروف", "All FORCED spending in one place.": "كل مصاريف FORCED في مكان واحد.", "Spending": "الإنفاق", "By month": "حسب الشهر", "By category": "حسب الفئة", "Latest expenses": "آخر المصاريف", "See all": "عرض الكل", "This month": "هذا الشهر", "3 months": "3 أشهر", "This year": "هذه السنة", "All time": "كل الفترة", "Total spent": "إجمالي المصروف", "Biggest": "الأكبر", "Receipts": "الإيصالات", "Partner": "الشريك", "Paid": "المدفوع", "Share": "النسبة", "Balance": "الرصيد", "Even": "متعادل", "Gets back": "يسترد", "Owes": "عليه", "To even out (equal thirds, all time)": "للتسوية (بالتساوي بين الثلاثة)", "Everyone is even.": "الجميع متعادلون.", "Fabric & materials": "أقمشة ومواد", "Tailor": "خياط", "Printing (DTF / ink)": "طباعة (DTF / حبر)", "Packaging": "تغليف", "Marketing & ads": "تسويق وإعلانات", "Website & apps": "مواقع وتطبيقات", "Shipping & delivery": "شحن وتوصيل", "Samples": "عينات", "Equipment": "معدات", "Fees & government": "رسوم حكومية", "Other": "أخرى", "New expense": "مصروف جديد", "Edit expense": "تعديل المصروف", "What was it for": "لأي غرض؟", "Shop / vendor (optional)": "المحل / المورد (اختياري)", "Date": "التاريخ", "Category": "الفئة", "Receipt (PDF or photo)": "الإيصال (PDF أو صورة)", "Note (optional)": "ملاحظة (اختياري)", "Save expense": "حفظ المصروف", "Save changes": "حفظ التعديلات", "Cancel": "إلغاء", "Close": "إغلاق", "Delete": "حذف", "Edit": "تعديل", "Open receipt": "فتح الإيصال", "Paid by": "دفعها", "Vendor": "المورد", "Note": "ملاحظة", "Receipt": "إيصال", "No receipt": "بدون إيصال", "None attached": "لا يوجد", "Tap to attach a receipt": "اضغط لإرفاق إيصال", "Remove": "إزالة", "Everyone": "الكل", "All categories": "كل الفئات", "Mobile number": "رقم الجوال", "Set a new password": "تعيين كلمة مرور جديدة", "Reset a partner's password": "تغيير كلمة مرور شريك", "Put FORCED on your iPhone": "ثبّت FORCED على الآيفون", "Data": "البيانات", "Copy all as CSV": "نسخ الكل (CSV)", "Log out": "تسجيل الخروج", "Save number": "حفظ الرقم", "Verify": "تأكيد", "Save new password": "حفظ كلمة المرور", "Make temporary password": "إنشاء كلمة مرور مؤقتة", "Type it again": "أعد كتابتها", "Fair share": "الحصة العادلة", "You": "أنت", "Mahmoud Safwan": "محمود صفوان", "Omar Ba Hisami": "عمر باحسامي", "Muhammed Al Harthi": "محمد الحارثي", "Nothing matches": "لا توجد نتائج", "No expenses yet": "لا توجد مصاريف بعد", "Your number": "رقمك", "Used to send you a code by SMS if you forget your password.": "نستخدمه لإرسال رمز لك برسالة إذا نسيت كلمة المرور.", "Forgot your password? You're already logged in, so just set a new one here. No old password needed.": "نسيت كلمة المرور؟ أنت مسجّل دخول، فقط ضع كلمة جديدة هنا بدون الحاجة للقديمة.", "Gives that partner a one-time temporary password. Send it to him privately; he can change it in Settings.": "يعطي الشريك كلمة مرور مؤقتة. أرسلها له بشكل خاص، ويقدر يغيّرها من الإعدادات.", "Who paid for what. Balances assume an equal split, a third each.": "من دفع ماذا. الرصيد محسوب على أساس التقسيم بالتساوي، الثلث لكل شريك."};
+const AR_NAMES={mahmoud:"محمود",omar:"عمر",muhammed:"محمد"};
+const SKIP=["SCRIPT","STYLE","OPTION","TEXTAREA","TITLE","SELECT"];
+function biNode(t){const raw=t.nodeValue,k=raw.trim();if(!k||!AR[k])return;const p=t.parentNode;if(!p||p.closest?.(".bi,.dock,.toast,.no-bi")||SKIP.includes(p.nodeName))return;
+  const sp=document.createElement("span");sp.className="bi";sp.textContent=k;const a=document.createElement("span");a.className="ar";a.lang="ar";a.dir="rtl";a.textContent=AR[k];sp.appendChild(a);
+  const lead=raw.match(/^\s*/)[0],trail=raw.match(/\s*$/)[0];if(lead)p.insertBefore(document.createTextNode(lead),t);p.insertBefore(sp,t);if(trail)p.insertBefore(document.createTextNode(trail),t);p.removeChild(t)}
+function biWalk(root){if(root.nodeType===3){biNode(root);return}if(root.nodeType!==1||root.closest?.(".bi"))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const l=[];while(w.nextNode())l.push(w.currentNode);l.forEach(biNode)}
+biWalk(document.body);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)biWalk(n)}).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- start ---------- */
 drawWho();
