@@ -1,9 +1,16 @@
 # FORCED partner ledger
 
-Shared expense tracker for the three FORCED partners: who paid what, receipts (PDF/photo), and who owes whom.
+Shared expense dashboard for the three FORCED partners: who paid what, receipts (PDF/photo), analytics, and who owes whom.
+Installable on iPhone via Safari > Share > Add to Home Screen (PWA: `manifest.webmanifest`, `icons/`).
 
-Hosted on Vercel. Needs:
+Hosted on Vercel (static `index.html` + functions in `api/`). Needs:
 - a **private Vercel Blob store** connected to the project (sets `BLOB_READ_WRITE_TOKEN`)
-- env var `TEAM_PASSWORD`: one-time team code. Each partner uses it once to create a personal password (stored hashed in ledger/users.json). Name + personal password decide who you are; you can only add, edit and delete your own expenses. To reset someone, delete their entry from ledger/users.json in the Blob store.
+- `TEAM_PASSWORD`: one-time team code. Each partner uses it once to create a personal password (scrypt hash in `ledger/users.json`).
+- optional `SESSION_SECRET`: signs login sessions (falls back to the Blob token). Changing it logs everyone out.
+- optional SMS password reset (Twilio Verify): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SID`. Without these, Mahmoud resets partners from Settings (temporary password).
 
-Storage: private Blob store "forced-ledger" (fra1), connected 2026-12-09.
+Rules: you can only add, edit and delete your own expenses. 5 wrong passwords lock that account for 10 minutes. Changing a password ends that person's other sessions.
+
+API: `/api/auth` (login, setup, forgot-start/finish, change-password, phone-start/finish, admin-reset), `/api/expenses`, `/api/receipt` (uploads up to 4.4 MB), `/api/upload` (direct uploads for bigger files), `/api/health` (storage self-test).
+
+Storage: private Blob store "forced-ledger" (fra1). Data: `ledger/expenses.json`, `ledger/users.json`, `ledger/receipts/`.
