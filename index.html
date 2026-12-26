@@ -30,7 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 .num,.big,.kpi b,.amt{font-variant-numeric:tabular-nums}
 /* ---------- living background ---------- */
-.aura{position:fixed;inset:-20vmax;z-index:0;pointer-events:none;filter:blur(70px) saturate(120%);opacity:.55}
+.aura{position:fixed;inset:-20vmax;z-index:0;pointer-events:none;filter:blur(80px);opacity:.35}
 .aura i{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:drift 26s ease-in-out infinite alternate}
 .aura i:nth-child(1){width:46vmax;height:46vmax;left:8%;top:4%;background:radial-gradient(circle,#3a3832 0%,transparent 65%)}
 .aura i:nth-child(2){width:38vmax;height:38vmax;right:2%;top:18%;background:radial-gradient(circle,#13324a 0%,transparent 65%);animation-duration:32s}
@@ -262,6 +262,50 @@ h1.title{font:900 clamp(34px,6vw,56px)/1 "Big Shoulders Display",Sora,system-ui,
   .amtin input{font-size:54px}
   .kpi b{font-size:26px}
 }
+/* organized overview */
+.ovhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;padding:0}
+.st{padding:20px 22px;display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line)}
+.st:first-child{border-left:0}
+.st span{font-size:12.5px;color:var(--mute)}
+.st b{font:800 30px/1.15 "Big Shoulders Display",Sora,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st.main b{font-size:46px}
+.st b small{font-size:.5em;color:var(--mute)}
+.st em{font-style:normal;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:30px 4px 12px}
+.sh span{letter-spacing:0;text-transform:none;font-weight:400;color:var(--dim)}
+.tbl{padding:6px 0}
+.tr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.1fr);gap:16px;align-items:center;padding:14px 22px;border-top:1px solid var(--line)}
+.tr.th{border-top:0;padding-top:10px;padding-bottom:8px;font-size:12px;color:var(--dim)}
+.tr .m{color:var(--dim);font-style:normal;font-size:12px;display:block}
+.tr .num b{font:800 24px "Big Shoulders Display",Sora,system-ui,sans-serif;letter-spacing:.02em}
+.tr small.m{display:inline}
+.share{display:flex;align-items:center;gap:10px}
+.share i{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden}
+.share u{display:block;height:100%;border-radius:8px;text-decoration:none;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.share small{width:38px;text-align:right;color:var(--mute);font-size:12.5px}
+.tr.foot{grid-template-columns:auto minmax(0,1fr);background:rgba(255,255,255,.025);border-radius:0 0 var(--r) var(--r);margin-bottom:-6px;font-size:13.5px;color:var(--mute)}
+.settles{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:flex-end;color:var(--mute)}
+.settles b{color:var(--ink);font-weight:600}
+.pair{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.pair .fig{height:260px}
+#catbars{gap:14px}
+#catbars .h b small{color:var(--dim);font-weight:400;margin-left:4px}
+@media (max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.st.main{grid-column:1/-1}.st{border-left:0;border-top:1px solid var(--line)}.st.main{border-top:0}.st:nth-child(3),.st:nth-child(4){border-left:1px solid var(--line)}}
+@media (max-width:720px){
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .st{border-left:0!important;border-top:1px solid var(--line);padding:12px 18px;flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px}
+  .st.main{flex-direction:column;align-items:flex-start;padding:20px 18px;border-top:0}
+  .st:not(.main) b{font-size:22px;order:2}.st:not(.main) em{order:1;flex:1;text-align:right}
+  .st.main b{font-size:44px}
+  #range{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}
+  .tr{grid-template-columns:minmax(0,1fr) auto;row-gap:10px;padding:14px 16px}
+  .tr.th{display:none}
+  .tr .share{grid-column:1/-1;order:3}
+  .tr>span:last-child{grid-column:1/-1;order:4}
+  .tr.foot{grid-template-columns:1fr}.settles{justify-content:flex-start;flex-direction:column;gap:6px}
+  .pair .fig{height:220px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -315,31 +359,24 @@ h1.title{font:900 clamp(34px,6vw,56px)/1 "Big Shoulders Display",Sora,system-ui,
   <main class="wrap">
     <!-- OVERVIEW -->
     <section class="view" id="v-overview">
-      <div class="row" style="align-items:flex-end">
-        <div><h1 class="title" id="hello">Overview</h1><p class="sub" id="hellosub">Everything the three of you have put into FORCED.</p></div>
-        <div class="sp"></div>
+      <div class="ovhead">
+        <div><h1 class="title" id="hello">Overview</h1><p class="sub" id="hellosub">All FORCED spending in one place.</p></div>
         <div class="chips" id="range"></div>
       </div>
-      <div class="hero">
-        <div class="glass total">
-          <div class="lbl" id="totlbl">Total spent</div>
-          <div class="big"><span id="tot">0</span><small>SAR</small></div>
-          <div class="row" style="gap:8px"><span class="delta" id="delta"></span><span class="sub" style="font-size:12.5px" id="deltatx"></span></div>
-          <div class="spark"><canvas id="c-spark"></canvas></div>
-        </div>
-        <div class="kpis" id="kpis"></div>
+
+      <div class="glass stats" id="stats"></div>
+
+      <h2 class="sh">Partners <span id="psub"></span></h2>
+      <div class="glass tbl" id="ptable"></div>
+
+      <h2 class="sh">Spending</h2>
+      <div class="pair">
+        <div class="glass card"><h3>By month<span class="sp"></span><span id="mlegend" class="row" style="gap:12px;font-weight:500"></span></h3><div class="fig"><canvas id="c-month"></canvas></div></div>
+        <div class="glass card"><h3>By category</h3><div class="bars" id="catbars"></div></div>
       </div>
-      <div class="grid g3" id="pcards" style="margin-top:16px"></div>
-      <div class="glass settle" id="settle" style="margin-top:16px"></div>
-      <div class="grid g2" style="margin-top:16px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)" id="chartsrow">
-        <div class="glass card"><h3>Spending by month<span class="sp"></span><span id="mlegend" class="row" style="gap:12px;font-weight:500"></span></h3><div class="fig"><canvas id="c-month"></canvas></div></div>
-        <div class="glass card"><h3>Where the money went</h3><div class="donutwrap"><div class="fig"><canvas id="c-cat"></canvas></div><div class="legend" id="catlegend"></div></div></div>
-      </div>
-      <div class="grid g2" style="margin-top:16px">
-        <div class="glass card"><h3>Running total by partner</h3><div class="fig sm"><canvas id="c-cum"></canvas></div></div>
-        <div class="glass card"><h3>Top vendors</h3><div class="bars" id="vendors"></div></div>
-      </div>
-      <div class="glass card" style="margin-top:16px"><h3>Latest expenses<span class="sp"></span><button class="btn sm ghost" data-go="expenses">See all</button></h3><div class="list" id="recent"></div></div>
+
+      <h2 class="sh">Latest expenses <button class="btn sm ghost" data-go="expenses" style="margin-left:auto">See all</button></h2>
+      <div class="list" id="recent"></div>
     </section>
 
     <!-- EXPENSES -->
@@ -564,62 +601,47 @@ function countUp(el,to){const from=+(el.dataset.v||0);el.dataset.v=to;const t0=p
 function renderOverview(){
   $("range").innerHTML=RANGES.map(([k,l])=>`<button class="chip" data-r="${k}" aria-pressed="${k===range}">${l}</button>`).join("");
   const start=rangeStart(range);const list=items.filter(x=>(x.date||"")>=start);const s=stats(list);
-  $("totlbl").textContent=range==="all"?"Total spent, all time":"Total spent, "+RANGES.find(r=>r[0]===range)[1].toLowerCase();
+  const rl=RANGES.find(r=>r[0]===range)[1].toLowerCase();
+  // change vs previous period
+  let ch="";const pw=prevWindow(range);
+  if(pw){const prev=sum(items.filter(x=>x.date>=pw[0]&&x.date<=pw[1]));if(prev>0){const c=(s.tot-prev)/prev*100;ch=`<span class="delta ${c>0?"up":"down"}">${c>0?"▲":"▼"} ${Math.abs(c).toFixed(0)}%</span> vs period before`}else ch="Nothing in the period before"}
+  else{const first=items.map(x=>x.date).sort()[0];ch=first?"Since "+dLabel(first):"No expenses yet"}
+  const withR=list.filter(x=>x.receipt).length;const big=list.slice().sort((a,b)=>b.amount-a.amount)[0];
+  $("stats").innerHTML=`
+    <div class="st main"><span>Total spent · ${esc(rl)}</span><b><i id="tot">0</i> <small>SAR</small></b><em>${ch}</em></div>
+    <div class="st"><span>Expenses</span><b>${s.n}</b><em>${s.n?"avg "+fmt0(s.tot/s.n)+" SAR each":"—"}</em></div>
+    <div class="st"><span>Biggest</span><b>${big?fmt0(big.amount)+" <small>SAR</small>":"—"}</b><em>${big?esc(big.what):"—"}</em></div>
+    <div class="st"><span>Receipts</span><b>${s.n?Math.round(withR/s.n*100)+"%":"—"}</b><em>${s.n?(s.n-withR?`${s.n-withR} missing`:"all attached"):"—"}</em></div>`;
   countUp($("tot"),s.tot);
-  const pw=prevWindow(range);
-  if(pw){const prev=sum(items.filter(x=>x.date>=pw[0]&&x.date<=pw[1]));
-    if(prev>0){const ch=(s.tot-prev)/prev*100;$("delta").className="delta "+(ch>0?"up":"down");$("delta").textContent=(ch>0?"▲ ":"▼ ")+Math.abs(ch).toFixed(0)+"%";$("deltatx").textContent="vs "+fmt(prev)+" in the same span before"}
-    else{$("delta").className="delta";$("delta").textContent="New";$("deltatx").textContent="nothing in the span before"}}
-  else{const first=items.map(x=>x.date).sort()[0];$("delta").className="delta";$("delta").textContent=s.n+" expenses";$("deltatx").textContent=first?"since "+dLabel(first):""}
-  // KPIs
-  const big=list.slice().sort((a,b)=>b.amount-a.amount)[0];const withR=list.filter(x=>x.receipt).length;
-  const months=new Set(list.map(x=>ym(x.date))).size||1;
-  const K=[["Expenses",s.n,`${months} month${months>1?"s":""} with spending`,'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'],
-    ["Average expense",s.n?fmt0(s.tot/s.n)+" SAR":"–",`about ${fmt0(s.tot/months)} SAR a month`,'<path d="M3 12h18M3 6h18M3 18h12"/>'],
-    ["Biggest expense",big?fmt0(big.amount)+" SAR":"–",big?big.what:"",'<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>'],
-    ["Receipts attached",s.n?Math.round(withR/s.n*100)+"%":"–",s.n?`${s.n-withR} missing`:"",'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>']];
-  $("kpis").innerHTML=K.map(([l,v,e,ic])=>`<div class="glass kpi"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${esc(l)}</span><b>${esc(v)}</b><em>${esc(e)}</em></div>`).join("");
-  // partner cards (all-time balances, range shares)
+  // partners table (paid in range; balance all-time)
   const su=settleUp();
-  $("pcards").innerHTML=P.map(p=>{const sh=s.tot?s.paid[p.id]/s.tot:0,b=su.bal[p.id],C=2*Math.PI*33;
-    const pill=Math.abs(b)<0.005?`<span class="pill">Even</span>`:b>0?`<span class="pill pos">Owed ${fmt(b)}</span>`:`<span class="pill neg">Owes ${fmt(-b)}</span>`;
-    return `<div class="glass pc" data-go="partners"><div class="ring"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="33" stroke="rgba(255,255,255,.08)" stroke-width="7" fill="none"/><circle cx="39" cy="39" r="33" stroke="${p.c}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-sh)}" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)"/></svg><b>${Math.round(sh*100)}%</b></div>
-      <div><div class="nm">${esc(p.name)}</div><div class="paid">${fmt0(s.paid[p.id])} <small style="font-size:.5em;color:var(--mute)">SAR</small></div><div class="row" style="gap:8px">${pill}<span class="sub" style="font-size:12px">${s.cnt[p.id]} payments</span></div></div></div>`}).join("");
-  $("settle").innerHTML=`<span class="t"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg>To even out (all time, equal thirds)</span>`+
-    (su.tr.length?su.tr.map(t=>`<span class="flow">${av(t.from,26)}<b>${esc(PI[t.from].short)}</b><span class="arr" style="--a:${PI[t.from].c};--b:${PI[t.to].c}"></span>${av(t.to,26)}<b>${esc(PI[t.to].short)}</b><b style="margin-left:4px">${fmt(t.v)}</b></span>`).join(""):`<span class="sub">${items.length?"Everyone is even.":"Add the first expense to start."}</span>`);
-  // vendors
-  const vm={};for(const x of list){const v=(x.vendor||"").trim();if(v)vm[v]=(vm[v]||0)+(+x.amount||0)}
-  const vs=Object.entries(vm).sort((a,b)=>b[1]-a[1]).slice(0,6);const vmax=vs[0]?.[1]||1;
-  $("vendors").innerHTML=vs.length?vs.map(([v,a],i)=>`<div class="bar"><div class="h"><span>${esc(v)}</span><b>${fmt(a)}</b></div><div class="t"><i style="width:${a/vmax*100}%;background:${CATC[i%CATC.length]}"></i></div></div>`).join(""):`<p class="sub" style="font-size:14px">Add a shop or vendor name to expenses to see where you buy most.</p>`;
+  $("psub").textContent=range==="all"?"":"· paid "+rl+", balance all time";
+  const bal=b=>Math.abs(b)<0.005?`<span class="pill">Even</span>`:b>0?`<span class="pill pos">Gets back ${fmt(b)}</span>`:`<span class="pill neg">Owes ${fmt(-b)}</span>`;
+  $("ptable").innerHTML=`<div class="tr th"><span>Partner</span><span>Paid</span><span>Share</span><span>Balance</span></div>`+
+    P.map(p=>{const sh=s.tot?s.paid[p.id]/s.tot:0;return `<div class="tr"><span class="row" style="gap:10px;flex-wrap:nowrap">${av(p.id,30)}<span><b style="font-weight:600">${esc(p.name)}</b><em class="m">${s.cnt[p.id]} payments</em></span></span>
+      <span class="num"><b>${fmt0(s.paid[p.id])}</b> <small class="m">SAR</small></span>
+      <span class="share"><i><u style="width:${sh*100}%;background:${p.c}"></u></i><small>${Math.round(sh*100)}%</small></span>
+      <span>${bal(su.bal[p.id])}</span></div>`}).join("")+
+    `<div class="tr foot"><span class="row" style="gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg>To even out (equal thirds, all time)</span><span class="settles">${su.tr.length?su.tr.map(t=>`<span><b>${esc(PI[t.from].short)}</b> pays <b>${esc(PI[t.to].short)}</b> <b class="num">${fmt(t.v)}</b></span>`).join(""):`<span class="m">${items.length?"Everyone is even.":"Nothing yet."}</span>`}</span></div>`;
+  // categories
+  const cm={};for(const x of list)cm[x.cat]=(cm[x.cat]||0)+(+x.amount||0);const ce=Object.entries(cm).sort((a,b)=>b[1]-a[1]);const cmax=ce[0]?.[1]||1;
+  $("catbars").innerHTML=ce.length?ce.map(([c,a])=>`<div class="bar"><div class="h"><span class="row" style="gap:8px;flex-wrap:nowrap"><span style="color:${catColor(c)};display:flex">${ico(c,15)}</span>${esc(c)}</span><b>${fmt(a)} <small class="m">${Math.round(a/(s.tot||1)*100)}%</small></b></div><div class="t"><i style="width:${a/cmax*100}%;background:${catColor(c)}"></i></div></div>`).join(""):`<p class="sub" style="font-size:14px">No spending in this period.</p>`;
   // recent
   const rec=items.slice().sort(byDate).slice(0,5);
-  $("recent").innerHTML=rec.length?rec.map(row).join(""):emptyHtml("No expenses yet","Tap Add expense to log the first one.");
+  $("recent").innerHTML=rec.length?rec.map(row).join(""):`<div class="glass">${emptyHtml("No expenses yet","Tap Add expense to log the first one.")}</div>`;
   if(view==="overview")drawCharts();
 }
 function drawCharts(){
   if(!window.Chart||view!=="overview")return;
   Chart.defaults.color="#9a968e";Chart.defaults.font.family="Sora, system-ui, sans-serif";Chart.defaults.font.size=11;Chart.defaults.borderColor="rgba(255,255,255,.06)";
   const start=rangeStart(range);const list=items.filter(x=>(x.date||"")>=start);
-  // months axis
   let keys=[...new Set(list.map(x=>ym(x.date)))].sort();
   if(keys.length){const [y0,m0]=keys[0].split("-").map(Number),[y1,m1]=keys[keys.length-1].split("-").map(Number);keys=[];for(let y=y0,m=m0;y<y1||(y===y1&&m<=m1);m++){if(m>12){m=1;y++}keys.push(y+"-"+pad(m))}}
-  const mk=(id,cfg)=>{if(charts[id])charts[id].destroy();const el=$(id);if(!el)return;charts[id]=new Chart(el,cfg)};
-  const tip={backgroundColor:"rgba(20,20,22,.95)",borderColor:"rgba(255,255,255,.12)",borderWidth:1,padding:12,cornerRadius:12,titleFont:{weight:"600"},callbacks:{label:c=>` ${c.dataset.label||c.label}: ${fmt(c.parsed.y??c.parsed)}`}};
   $("mlegend").innerHTML=P.map(p=>`<span class="row" style="gap:6px;font-size:12px"><i style="width:9px;height:9px;border-radius:3px;background:${p.c}"></i>${esc(p.short)}</span>`).join("");
-  mk("c-month",{type:"bar",data:{labels:keys.map(monLabel),datasets:P.map(p=>({label:p.short,data:keys.map(k=>sum(list.filter(x=>x.by===p.id&&ym(x.date)===k))),backgroundColor:p.c,borderRadius:6,borderSkipped:false,maxBarThickness:42}))},
-    options:{maintainAspectRatio:false,animation:{duration:900,easing:"easeOutQuart"},plugins:{legend:{display:false},tooltip:tip},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>fmt0(v)},grid:{color:"rgba(255,255,255,.05)"},border:{display:false}}}}});
-  const cm={};for(const x of list)cm[x.cat]=(cm[x.cat]||0)+(+x.amount||0);const ce=Object.entries(cm).sort((a,b)=>b[1]-a[1]);const ct=sum(list)||1;
-  mk("c-cat",{type:"doughnut",data:{labels:ce.map(c=>c[0]),datasets:[{data:ce.map(c=>c[1]),backgroundColor:ce.map(c=>catColor(c[0])),borderColor:"#0b0b0c",borderWidth:3,hoverOffset:8}]},
-    options:{maintainAspectRatio:false,cutout:"70%",animation:{animateRotate:true,duration:1000},plugins:{legend:{display:false},tooltip:{...tip,callbacks:{label:c=>` ${fmt(c.parsed)}`}}}}});
-  $("catlegend").innerHTML=ce.length?ce.map(([c,a])=>`<div class="li"><i style="background:${catColor(c)}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c)}</span><b class="num" style="font-weight:600">${fmt0(a)}</b><em>${Math.round(a/ct*100)}%</em></div>`).join(""):`<p class="sub" style="font-size:14px">No spending in this range.</p>`;
-  // cumulative
-  const days=[...new Set(list.map(x=>x.date))].sort();
-  mk("c-cum",{type:"line",data:{labels:days.map(dLabel),datasets:P.map(p=>{let r=0;return{label:p.short,data:days.map(d=>{r+=sum(list.filter(x=>x.by===p.id&&x.date===d));return r}),borderColor:p.c,backgroundColor:p.c+"22",fill:false,tension:.35,pointRadius:0,pointHoverRadius:5,borderWidth:2.5}})},
-    options:{maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},tooltip:tip},scales:{x:{display:days.length>1,grid:{display:false},ticks:{maxTicksLimit:5}},y:{ticks:{callback:v=>fmt0(v)},grid:{color:"rgba(255,255,255,.05)"},border:{display:false}}}}});
-  // spark (daily totals across range)
-  let acc=0;const sp=days.map(d=>acc+=sum(list.filter(x=>x.date===d)));
-  const sc=$("c-spark").getContext("2d");const gr=sc.createLinearGradient(0,0,0,90);gr.addColorStop(0,"rgba(237,232,220,.35)");gr.addColorStop(1,"rgba(237,232,220,0)");
-  mk("c-spark",{type:"line",data:{labels:days,datasets:[{data:sp.length>1?sp:[0,...sp],borderColor:"#ede8dc",backgroundColor:gr,fill:true,tension:.4,pointRadius:0,borderWidth:2}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false,beginAtZero:true}},animation:{duration:1200}}});
+  if(charts.m)charts.m.destroy();
+  charts.m=new Chart($("c-month"),{type:"bar",data:{labels:keys.map(monLabel),datasets:P.map(p=>({label:p.short,data:keys.map(k=>sum(list.filter(x=>x.by===p.id&&ym(x.date)===k))),backgroundColor:p.c,borderRadius:5,borderSkipped:false,maxBarThickness:34}))},
+    options:{maintainAspectRatio:false,animation:{duration:700},plugins:{legend:{display:false},tooltip:{backgroundColor:"rgba(20,20,22,.95)",borderColor:"rgba(255,255,255,.12)",borderWidth:1,padding:10,cornerRadius:10,callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.parsed.y)}`}}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{maxTicksLimit:5,callback:v=>fmt0(v)},grid:{color:"rgba(255,255,255,.05)"},border:{display:false}}}}});
 }
 $("range").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;range=b.dataset.r;ls.set("fl_range",range);renderOverview()});
 
