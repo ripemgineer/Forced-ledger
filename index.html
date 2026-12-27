@@ -437,6 +437,12 @@ h1.title{font:900 clamp(34px,6vw,56px)/1 "Big Shoulders Display",Sora,system-ui,
       <h1 class="title">Settings</h1><p class="sub" id="setsub"></p>
       <div class="set" style="margin-top:18px">
         <div class="glass card">
+          <h3>Notifications</h3>
+          <p>Get an alert on this device when a partner adds, edits or deletes an expense.</p>
+          <div class="row"><button class="btn" id="pushbtn">Turn on notifications</button><p class="err" id="pusherr" role="alert"></p></div>
+          <p class="sub hide" id="pushhint" style="margin:12px 0 0"></p>
+        </div>
+        <div class="glass card">
           <h3>Mobile number</h3>
           <p>Used to send you a code by SMS if you forget your password.</p>
           <div class="row" style="align-items:flex-end"><label class="field" style="flex:1 1 220px"><span id="phonelbl">Your number</span><input class="in" id="phone" inputmode="tel" placeholder="05xxxxxxxx"></label><button class="btn" id="phonebtn">Save number</button></div>
@@ -599,7 +605,7 @@ async function enterApp(){
   // show the last known expenses straight away, then bring them up to date
   if(!loaded){try{const c=JSON.parse(ls.get("fl_items"));if(c&&c.me===me&&Array.isArray(c.items))setItems(c.items)}catch(e){}}
   go(view in VIEWS?view:"overview",true);
-  await refresh(true);if(!tok)return;loadAuth().then(drawSettings);
+  await refresh(true);if(!tok)return;loadAuth().then(drawSettings);pushSync();
   clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&!sheetOpen())refresh()},25000);
 }
 async function refresh(first){
@@ -825,9 +831,30 @@ async function openDetail(id){
 function drawSettings(){
   if(!me)return;$("setsub").textContent=`Logged in as ${PI[me].name}.`;
   const ph=auth.myPhone;$("phonelbl").textContent=ph?`Your number (saved: ${ph})`:"Your number";
-  $("adminCard").classList.toggle("hide",me!==auth.owner);
+  $("adminCard").classList.toggle("hide",me!==auth.owner);drawPush();
   $("resetwho").innerHTML=P.filter(p=>p.id!==me).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
 }
+/* ---------- notifications ---------- */
+const canPush="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const pushPost=b=>api("/api/push",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+const pushSub=async()=>{const r=canPush&&await navigator.serviceWorker.getRegistration();return r?r.pushManager.getSubscription():null};
+const pushOn=async()=>ls.get("fl_push")===me&&canPush&&Notification.permission==="granted"&&!!(await pushSub());
+async function drawPush(){const on=await pushOn(),hint=!canPush?(/iPhone|iPad/.test(navigator.userAgent)?"On iPhone, first add FORCED to your Home Screen (steps below), then open it from there and turn this on.":"This browser doesn't support notifications."):Notification.permission==="denied"?"Notifications are blocked for this site. Allow them in your browser or phone settings, then come back.":"";
+  $("pushbtn").textContent=on?"Turn off notifications":"Turn on notifications";$("pushbtn").disabled=!!hint;$("pushhint").textContent=hint;$("pushhint").classList.toggle("hide",!hint)}
+// Keep the server's record right after a new login or password change.
+async function pushSync(){try{if(await pushOn())await pushPost({action:"on",sub:await pushSub()})}catch(e){}}
+$("pushbtn").onclick=async ev=>{const b=ev.currentTarget;$("pusherr").textContent="";const on=await pushOn();
+  busy(b,true);
+  try{
+    if(on){const s=await pushSub();await pushPost({action:"off",endpoint:s.endpoint});await s.unsubscribe();ls.set("fl_push",null);toast("Notifications are off")}
+    else if(await Notification.requestPermission()==="granted"){
+      await navigator.serviceWorker.register("/sw.js");const r=await navigator.serviceWorker.ready;const {key}=await api("/api/push");
+      const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+      await pushPost({action:"on",sub:s,test:true});ls.set("fl_push",me);toast("Notifications are on")}
+  }catch(er){if(er.message!=="401")$("pusherr").textContent=er.message}
+  busy(b,false);drawPush()};
+if(canPush)navigator.serviceWorker.addEventListener("message",e=>{if(e.data==="expenses"&&me){closeSheets();go("expenses")}});
+
 let pendingPhone="";
 $("phonebtn").onclick=async ev=>{$("phoneerr").textContent="";const b=ev.currentTarget;busy(b,true);
   try{const d=await api("/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"phone-start",phone:$("phone").value})});
@@ -838,11 +865,13 @@ $("phoneverify").onclick=async ev=>{$("phoneerr").textContent="";const b=ev.curr
     $("phonecodeRow").classList.add("hide");$("phonecode").value="";auth.myPhone=d.phone;drawSettings();toast("Number verified")}catch(er){$("phoneerr").textContent=er.message}busy(b,false)};
 $("cpwbtn").onclick=async ev=>{$("cpwerr").textContent="";if($("npw").value!==$("npw2").value){$("cpwerr").textContent="The two passwords don't match.";return}const b=ev.currentTarget;busy(b,true);
   try{const d=await api("/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"change-password",password:$("npw").value})});
-    tok=d.token;ls.set("fl_tok",tok);$("npw").value="";$("npw2").value="";toast("New password saved")}catch(er){$("cpwerr").textContent=er.message}busy(b,false)};
+    tok=d.token;ls.set("fl_tok",tok);$("npw").value="";$("npw2").value="";toast("New password saved");pushSync()}catch(er){$("cpwerr").textContent=er.message}busy(b,false)};
 $("resetbtn").onclick=async ev=>{const b=ev.currentTarget;busy(b,true);
   try{const w=$("resetwho").value;const d=await api("/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"admin-reset",who:w})});
     $("resetout").innerHTML=`Temporary password for ${esc(PI[w].short)}: <b style="color:var(--ink);font-size:18px;letter-spacing:.08em">${esc(d.temp)}</b><br>Send it to him privately. It works right away.`}catch(er){$("resetout").textContent=er.message}busy(b,false)};
-$("logout").onclick=()=>{toLogin("");gwho="";ls.set("fl_me",null);drawWho()};
+$("logout").onclick=async()=>{
+  try{if(ls.get("fl_push")){const s=await pushSub();if(s){await Promise.race([pushPost({action:"off",endpoint:s.endpoint}),new Promise(r=>setTimeout(r,2000))]);await s.unsubscribe()}ls.set("fl_push",null)}}catch(e){}   // no alerts on a logged-out device
+  toLogin("");gwho="";ls.set("fl_me",null);drawWho()};
 $("csv").onclick=async()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const csv=["Date,Expense,Vendor,Category,Paid by,Amount (SAR),Note,Receipt",...items.slice().sort((a,b)=>-byDate(a,b)).map(x=>[x.date,x.what,x.vendor,x.cat,PI[x.by]?.name,x.amount,x.note,x.receipt?"yes":"no"].map(q).join(","))].join("\n");
   try{await navigator.clipboard.writeText(csv);toast("Copied "+items.length+" expenses")}catch(er){toast("Copy was blocked by the browser")}};
@@ -858,7 +887,7 @@ function renderAll(){for(const v in DRAW)dirty.add(v);renderView()}
 function renderView(){if(loaded&&dirty.delete(view))DRAW[view]()}
 
 /* ---------- Arabic under English ---------- */
-const AR={"Who are you?": "من أنت؟", "Password": "كلمة المرور", "Team code (first time only)": "رمز الفريق (أول مرة فقط)", "Create your password (6+ characters)": "أنشئ كلمة المرور (6 أحرف أو أكثر)", "Code from the SMS": "الرمز من الرسالة", "New password (6+ characters)": "كلمة مرور جديدة (6 أحرف أو أكثر)", "Enter": "دخول", "Forgot password?": "نسيت كلمة المرور؟", "Back to login": "رجوع لتسجيل الدخول", "Create password": "إنشاء كلمة المرور", "Send me a code": "أرسل لي رمزاً", "Reset password": "تغيير كلمة المرور", "PARTNER LEDGER": "دفتر الشركاء", "LEDGER": "الدفتر", "Overview": "نظرة عامة", "Expenses": "المصاريف", "Partners": "الشركاء", "Settings": "الإعدادات", "Add expense": "إضافة مصروف", "All FORCED spending in one place.": "كل مصاريف FORCED في مكان واحد.", "Spending": "الإنفاق", "By month": "حسب الشهر", "By category": "حسب الفئة", "Latest expenses": "آخر المصاريف", "See all": "عرض الكل", "This month": "هذا الشهر", "3 months": "3 أشهر", "This year": "هذه السنة", "All time": "كل الفترة", "Total spent": "إجمالي المصروف", "Biggest": "الأكبر", "Receipts": "الإيصالات", "Partner": "الشريك", "Paid": "المدفوع", "Share": "النسبة", "Balance": "الرصيد", "Even": "متعادل", "Gets back": "يسترد", "Owes": "عليه", "To even out (equal thirds, all time)": "للتسوية (بالتساوي بين الثلاثة)", "Everyone is even.": "الجميع متعادلون.", "Fabric & materials": "أقمشة ومواد", "Tailor": "خياط", "Printing (DTF / ink)": "طباعة (DTF / حبر)", "Packaging": "تغليف", "Marketing & ads": "تسويق وإعلانات", "Website & apps": "مواقع وتطبيقات", "Shipping & delivery": "شحن وتوصيل", "Samples": "عينات", "Equipment": "معدات", "Fees & government": "رسوم حكومية", "Other": "أخرى", "New expense": "مصروف جديد", "Edit expense": "تعديل المصروف", "What was it for": "لأي غرض؟", "Shop / vendor (optional)": "المحل / المورد (اختياري)", "Date": "التاريخ", "Category": "الفئة", "Receipt (PDF or photo)": "الإيصال (PDF أو صورة)", "Note (optional)": "ملاحظة (اختياري)", "Save expense": "حفظ المصروف", "Save changes": "حفظ التعديلات", "Cancel": "إلغاء", "Close": "إغلاق", "Delete": "حذف", "Edit": "تعديل", "Open receipt": "فتح الإيصال", "Paid by": "دفعها", "Vendor": "المورد", "Note": "ملاحظة", "Receipt": "إيصال", "No receipt": "بدون إيصال", "None attached": "لا يوجد", "Tap to attach a receipt": "اضغط لإرفاق إيصال", "Remove": "إزالة", "Everyone": "الكل", "All categories": "كل الفئات", "Mobile number": "رقم الجوال", "Set a new password": "تعيين كلمة مرور جديدة", "Reset a partner's password": "تغيير كلمة مرور شريك", "Put FORCED on your iPhone": "ثبّت FORCED على الآيفون", "Data": "البيانات", "Copy all as CSV": "نسخ الكل (CSV)", "Log out": "تسجيل الخروج", "Save number": "حفظ الرقم", "Verify": "تأكيد", "Save new password": "حفظ كلمة المرور", "Make temporary password": "إنشاء كلمة مرور مؤقتة", "Type it again": "أعد كتابتها", "Fair share": "الحصة العادلة", "You": "أنت", "Mahmoud Safwan": "محمود صفوان", "Omar Ba Hisami": "عمر باحسامي", "Muhammed Al Harthi": "محمد الحارثي", "Nothing matches": "لا توجد نتائج", "No expenses yet": "لا توجد مصاريف بعد", "Your number": "رقمك", "Used to send you a code by SMS if you forget your password.": "نستخدمه لإرسال رمز لك برسالة إذا نسيت كلمة المرور.", "Forgot your password? You're already logged in, so just set a new one here. No old password needed.": "نسيت كلمة المرور؟ أنت مسجّل دخول، فقط ضع كلمة جديدة هنا بدون الحاجة للقديمة.", "Gives that partner a one-time temporary password. Send it to him privately; he can change it in Settings.": "يعطي الشريك كلمة مرور مؤقتة. أرسلها له بشكل خاص، ويقدر يغيّرها من الإعدادات.", "Who paid for what. Balances assume an equal split, a third each.": "من دفع ماذا. الرصيد محسوب على أساس التقسيم بالتساوي، الثلث لكل شريك."};
+const AR={"Notifications":"الإشعارات","Turn on notifications":"تشغيل الإشعارات","Turn off notifications":"إيقاف الإشعارات","Get an alert on this device when a partner adds, edits or deletes an expense.":"يوصلك تنبيه على هذا الجهاز إذا أضاف شريك مصروفاً أو عدّله أو حذفه.","Who are you?": "من أنت؟", "Password": "كلمة المرور", "Team code (first time only)": "رمز الفريق (أول مرة فقط)", "Create your password (6+ characters)": "أنشئ كلمة المرور (6 أحرف أو أكثر)", "Code from the SMS": "الرمز من الرسالة", "New password (6+ characters)": "كلمة مرور جديدة (6 أحرف أو أكثر)", "Enter": "دخول", "Forgot password?": "نسيت كلمة المرور؟", "Back to login": "رجوع لتسجيل الدخول", "Create password": "إنشاء كلمة المرور", "Send me a code": "أرسل لي رمزاً", "Reset password": "تغيير كلمة المرور", "PARTNER LEDGER": "دفتر الشركاء", "LEDGER": "الدفتر", "Overview": "نظرة عامة", "Expenses": "المصاريف", "Partners": "الشركاء", "Settings": "الإعدادات", "Add expense": "إضافة مصروف", "All FORCED spending in one place.": "كل مصاريف FORCED في مكان واحد.", "Spending": "الإنفاق", "By month": "حسب الشهر", "By category": "حسب الفئة", "Latest expenses": "آخر المصاريف", "See all": "عرض الكل", "This month": "هذا الشهر", "3 months": "3 أشهر", "This year": "هذه السنة", "All time": "كل الفترة", "Total spent": "إجمالي المصروف", "Biggest": "الأكبر", "Receipts": "الإيصالات", "Partner": "الشريك", "Paid": "المدفوع", "Share": "النسبة", "Balance": "الرصيد", "Even": "متعادل", "Gets back": "يسترد", "Owes": "عليه", "To even out (equal thirds, all time)": "للتسوية (بالتساوي بين الثلاثة)", "Everyone is even.": "الجميع متعادلون.", "Fabric & materials": "أقمشة ومواد", "Tailor": "خياط", "Printing (DTF / ink)": "طباعة (DTF / حبر)", "Packaging": "تغليف", "Marketing & ads": "تسويق وإعلانات", "Website & apps": "مواقع وتطبيقات", "Shipping & delivery": "شحن وتوصيل", "Samples": "عينات", "Equipment": "معدات", "Fees & government": "رسوم حكومية", "Other": "أخرى", "New expense": "مصروف جديد", "Edit expense": "تعديل المصروف", "What was it for": "لأي غرض؟", "Shop / vendor (optional)": "المحل / المورد (اختياري)", "Date": "التاريخ", "Category": "الفئة", "Receipt (PDF or photo)": "الإيصال (PDF أو صورة)", "Note (optional)": "ملاحظة (اختياري)", "Save expense": "حفظ المصروف", "Save changes": "حفظ التعديلات", "Cancel": "إلغاء", "Close": "إغلاق", "Delete": "حذف", "Edit": "تعديل", "Open receipt": "فتح الإيصال", "Paid by": "دفعها", "Vendor": "المورد", "Note": "ملاحظة", "Receipt": "إيصال", "No receipt": "بدون إيصال", "None attached": "لا يوجد", "Tap to attach a receipt": "اضغط لإرفاق إيصال", "Remove": "إزالة", "Everyone": "الكل", "All categories": "كل الفئات", "Mobile number": "رقم الجوال", "Set a new password": "تعيين كلمة مرور جديدة", "Reset a partner's password": "تغيير كلمة مرور شريك", "Put FORCED on your iPhone": "ثبّت FORCED على الآيفون", "Data": "البيانات", "Copy all as CSV": "نسخ الكل (CSV)", "Log out": "تسجيل الخروج", "Save number": "حفظ الرقم", "Verify": "تأكيد", "Save new password": "حفظ كلمة المرور", "Make temporary password": "إنشاء كلمة مرور مؤقتة", "Type it again": "أعد كتابتها", "Fair share": "الحصة العادلة", "You": "أنت", "Mahmoud Safwan": "محمود صفوان", "Omar Ba Hisami": "عمر باحسامي", "Muhammed Al Harthi": "محمد الحارثي", "Nothing matches": "لا توجد نتائج", "No expenses yet": "لا توجد مصاريف بعد", "Your number": "رقمك", "Used to send you a code by SMS if you forget your password.": "نستخدمه لإرسال رمز لك برسالة إذا نسيت كلمة المرور.", "Forgot your password? You're already logged in, so just set a new one here. No old password needed.": "نسيت كلمة المرور؟ أنت مسجّل دخول، فقط ضع كلمة جديدة هنا بدون الحاجة للقديمة.", "Gives that partner a one-time temporary password. Send it to him privately; he can change it in Settings.": "يعطي الشريك كلمة مرور مؤقتة. أرسلها له بشكل خاص، ويقدر يغيّرها من الإعدادات.", "Who paid for what. Balances assume an equal split, a third each.": "من دفع ماذا. الرصيد محسوب على أساس التقسيم بالتساوي، الثلث لكل شريك."};
 const AR_NAMES={mahmoud:"محمود",omar:"عمر",muhammed:"محمد"};
 const SKIP=["SCRIPT","STYLE","OPTION","TEXTAREA","TITLE","SELECT"];
 function biNode(t){const raw=t.nodeValue,k=raw.trim();if(!k||!AR[k])return;const p=t.parentNode;if(!p||p.closest?.(".bi,.dock,.toast,.no-bi")||SKIP.includes(p.nodeName))return;

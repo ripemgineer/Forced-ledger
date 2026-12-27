@@ -1,4 +1,5 @@
 import { json, route, session, signedToken, loadItems, mutateItems, newId, removeBlob, CATS } from "./_lib.js";
+import { announce } from "./_push.js";
 
 const str = (v, n) => String(v ?? "").trim().slice(0, n);
 
@@ -24,7 +25,7 @@ export const POST = route(async (request) => {
     receipt = { p: b.receipt.p, name: str(b.receipt.name, 120), type: str(b.receipt.type, 80), size: Number(b.receipt.size) || 0 };
   }
   const id = typeof b.id === "string" && /^[\w-]{6,30}$/.test(b.id) ? b.id : newId();
-  let old = null, denied = false;
+  let old = null, denied = false, before = null, after = null;
   const items = await mutateItems(list => {
     const i = list.findIndex(x => x.id === id);
     const prev = i >= 0 ? list[i] : null;
@@ -36,11 +37,15 @@ export const POST = route(async (request) => {
       createdAt: prev?.createdAt || Number(b.createdAt) || Date.now(), updatedAt: Date.now(),
     };
     old = prev?.receipt?.p && prev.receipt.p !== receipt?.p ? prev.receipt.p : null;
+    before = prev; after = rec;
     if (i >= 0) list[i] = rec; else list.push(rec);
     return list;
   });
   if (denied) return json({ error: "You can only edit your own expenses." }, 403);
   if (old) await removeBlob(old);
+  const same = before && ["what", "amount", "date", "cat", "vendor", "note"].every(k => before[k] === after[k]) && before.receipt?.p === after.receipt?.p;
+  // An undone delete sends the whole old expense back, including updatedAt; the form never does.
+  if (!same) announce(me, before ? "edited" : b.updatedAt ? "restored" : "added", after, before);
   return json({ items, me });
 });
 
@@ -59,5 +64,6 @@ export const DELETE = route(async (request) => {
   });
   if (denied) return json({ error: "You can only delete your own expenses." }, 403);
   if (gone?.receipt?.p && !keep) await removeBlob(gone.receipt.p);
+  if (gone) announce(me, "deleted", gone);
   return json({ items, me, deleted: gone });
 });

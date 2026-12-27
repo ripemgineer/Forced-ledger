@@ -17,4 +17,6 @@ Functions run in Frankfurt (`regions` in `vercel.json`), next to the storage. Ke
 
 Fonts are served from `fonts/` (open licences in `fonts/LICENSES.txt`). They are cached for a year, so give a changed font a new file name.
 
+Notifications: each partner turns them on per device in Settings (on iPhone, only from the Home Screen app). When someone adds, edits or deletes an expense, the other partners get a push notification. `api/push.js` keeps the devices and the generated push keys in `ledger/push.json`; `sw.js` shows the alerts. Logging out or changing a password stops alerts on devices that were left logged in.
+
 Storage: private Blob store "forced-ledger" (fra1). Data: `ledger/expenses.json`, `ledger/users.json`, `ledger/receipts/`.

@@ -57,9 +57,10 @@ export async function update(path, empty, fn) {
     if (out === undefined) return cur;          // no change
     const opts = { ...OPTS };
     if (etag) opts.ifMatch = etag;
+    else opts.allowOverwrite = false;           // first save: fail if someone else just created the file
     try { await put(path, JSON.stringify(out), opts); return out; }
     catch (e) {
-      if (e instanceof BlobPreconditionFailedError || /precondition/i.test(String(e?.message))) {
+      if (e instanceof BlobPreconditionFailedError || /precondition|already exists/i.test(String(e?.message))) {
         await new Promise(r => setTimeout(r, 120 + Math.random() * 200));
         continue;
       }
