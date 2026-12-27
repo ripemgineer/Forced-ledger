@@ -13,4 +13,8 @@ Rules: you can only add, edit and delete your own expenses. 5 wrong passwords lo
 
 API: `/api/auth` (login, setup, forgot-start/finish, change-password, phone-start/finish, admin-reset), `/api/expenses`, `/api/receipt` (uploads up to 4.4 MB), `/api/upload` (direct uploads for bigger files), `/api/health` (storage self-test).
 
+Functions run in Frankfurt (`regions` in `vercel.json`), next to the storage. Keep the two in the same region: every request reads storage.
+
+Fonts are served from `fonts/` (open licences in `fonts/LICENSES.txt`). They are cached for a year, so give a changed font a new file name.
+
 Storage: private Blob store "forced-ledger" (fra1). Data: `ledger/expenses.json`, `ledger/users.json`, `ledger/receipts/`.

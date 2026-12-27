@@ -9,7 +9,7 @@ const setPw = (u, pw) => { u.salt = randomBytes(16).toString("hex"); u.hash = ha
 
 export const GET = route(async (request) => {
   const { data } = await readJson(USERS);
-  const s = await session(request);
+  const s = await session(request, data);
   return json({ people: pub(data), sms: smsReady(), me: s?.who || null, myPhone: s ? maskPhone(data?.[s.who]?.phone) : null, owner: OWNER });
 });
 

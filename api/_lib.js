@@ -97,15 +97,22 @@ export function makeToken(who, user) {
   return body + "." + sign(body);
 }
 
-// Returns { who, users } for a valid session, else null.
-export async function session(request) {
+// The signed login on a request, checked without touching storage. Not enough on its own: session() also checks the password hasn't changed.
+export function signedToken(request) {
   const h = request.headers.get("authorization") || "";
   const tok = h.startsWith("Bearer ") ? h.slice(7) : "";
   const [body, sig] = tok.split(".");
   if (!body || !sig || !same(sign(body), sig)) return null;
   let p; try { p = JSON.parse(Buffer.from(body, "base64url").toString()); } catch { return null; }
   if (!PEOPLE.includes(p.u) || !(p.e > Date.now())) return null;
-  const { data } = await readJson(USERS);
+  return p;
+}
+
+// Returns { who, users } for a valid session, else null. Pass `users` if it was already read.
+export async function session(request, users) {
+  const p = signedToken(request);
+  if (!p) return null;
+  const data = users === undefined ? (await readJson(USERS)).data : users;
   const u = data && data[p.u];
   if (!u || (u.hash || "").slice(0, 10) !== p.v) return null;   // password changed -> old sessions end
   return { who: p.u, users: data };

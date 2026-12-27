@@ -1,11 +1,12 @@
-import { json, route, session, loadItems, mutateItems, newId, removeBlob, CATS } from "./_lib.js";
+import { json, route, session, signedToken, loadItems, mutateItems, newId, removeBlob, CATS } from "./_lib.js";
 
 const str = (v, n) => String(v ?? "").trim().slice(0, n);
 
 export const GET = route(async (request) => {
-  const s = await session(request);
+  if (!signedToken(request)) return json({ error: "Please log in again." }, 401);
+  const [s, items] = await Promise.all([session(request), loadItems()]);
   if (!s) return json({ error: "Please log in again." }, 401);
-  return json({ items: await loadItems(), me: s.who });
+  return json({ items, me: s.who });
 });
 
 export const POST = route(async (request) => {
